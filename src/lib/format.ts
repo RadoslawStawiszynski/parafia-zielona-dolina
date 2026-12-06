@@ -5,8 +5,8 @@ export function dateRange(from: ISODate, to?: ISODate): string {
   const a = new Date(`${from}T00:00:00Z`);
   const b = new Date(`${to}T00:00:00Z`);
   if (a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()) {
-    const month = new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(b);
-    return `${a.getUTCDate()}-${b.getUTCDate()} ${month}`;
+    const tail = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(b);
+    return `${a.getUTCDate()}–${tail}`;
   }
   return `${formatDatePL(from, 'medium')} - ${formatDatePL(to, 'medium')}`;
 }

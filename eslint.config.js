@@ -13,5 +13,5 @@ export default [
     },
   },
   { files: ['astro.config.mjs'], languageOptions: { globals: { process: 'readonly' } } },
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly', setTimeout: 'readonly', document: 'readonly', window: 'readonly', localStorage: 'readonly' } } },
 ];

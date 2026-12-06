@@ -18,7 +18,7 @@ const { masses, empty = 'Tego dnia nie ma Mszy świętych.' } = Astro.props;
         <li>
           <span class="mass-time">{prettyTime(m.time)}</span>
           <span>
-            {m.vigil && <span class="tag tag--green">Msza niedzielna</span>}
+            {m.vigil && !m.note && <span class="tag tag--green">Msza niedzielna</span>}
             {m.note && <span class="mass-note">{m.note}</span>}
           </span>
         </li>
