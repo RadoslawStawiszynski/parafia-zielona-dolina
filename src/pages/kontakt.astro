@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { prettyTime, WEEKDAY_PL } from '../lib/date';
+import { getParish, getScheduleData, href } from '../lib/site';
+
+const parish = await getParish();
+const data = await getScheduleData();
+const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const;
+---
+
+<BaseLayout title="Kontakt" description="Adres, telefon, e-mail i godziny kancelarii parafii św. Józefa Robotnika w Zielonej Dolinie (fikcyjnej)." path="/kontakt/">
+  <PageHead title="Kontakt i dojazd" lead="Najszybciej załatwisz sprawę telefonicznie lub osobiście w kancelarii." />
+  <section class="section">
+    <div class="wrap grid grid--2" style="align-items:start">
+      <div class="card">
+        <h2>Kancelaria parafialna</h2>
+        <address style="font-style:normal">
+          <strong>{parish.name}</strong><br />
+          {parish.street}, {parish.postalCode}<br />
+          Telefon: <a href={`tel:${parish.phone.replace(/\s/g, '')}`}>{parish.phone}</a><br />
+          E-mail: <a href={`mailto:${parish.email}`}>{parish.email}</a><br />
+          Strona: {parish.web}
+        </address>
+        <h3>Godziny otwarcia</h3>
+        <dl class="facts">
+          {
+            days.map((d) => (
+              <>
+                <dt style="text-transform:capitalize">{WEEKDAY_PL[d]}</dt>
+                <dd>{data.office[d].length ? data.office[d].map((i) => `${prettyTime(i.from)}–${prettyTime(i.to)}`).join(', ') : 'nieczynna'}</dd>
+              </>
+            ))
+          }
+        </dl>
+        <p class="meta">W święta i wakacje godziny mogą się zmieniać: sprawdź <a href={href('/msze/')}>porządek na dany dzień</a>.</p>
+      </div>
+      <div class="card">
+        <h2>Jak dojechać</h2>
+        <ul>
+          <li><strong>Autobus:</strong> linie 7 i 12, przystanek „Kościół”, 2 minuty piechotą.</li>
+          <li><strong>Samochód:</strong> parking przy ul. Lipowej, 20 miejsc, w tym 3 dla osób z niepełnosprawnościami.</li>
+          <li><strong>Dla wózków:</strong> podjazd przy bocznym wejściu od ul. Kościelnej.</li>
+          <li><strong>Dla osób niedosłyszących:</strong> w kościele działa pętla indukcyjna (przełącz aparat na pozycję T).</li>
+        </ul>
+        <h3>Pilne wezwanie do chorego</h3>
+        <p>Telefon alarmowy dla chorych (całą dobę): <strong>+48 555 010 299</strong> (numer fikcyjny).</p>
+        <p class="meta">Brak mapy zewnętrznej to świadomy wybór: strona nie wczytuje skryptów firm trzecich, więc nikt nas nie śledzi i ładuje się szybko.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import { href } from '../lib/site';
+
+interface Props {
+  parishName: string;
+  street: string;
+  postalCode: string;
+  phone: string;
+  email: string;
+}
+const { parishName, street, postalCode, phone, email } = Astro.props;
+---
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h2>{parishName}</h2>
+        <address>
+          {street}<br />
+          {postalCode}<br />
+          tel. <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a><br />
+          <a href={`mailto:${email}`}>{email}</a>
+        </address>
+      </div>
+      <div>
+        <h2>Na skróty</h2>
+        <ul>
+          <li><a href={href('/msze/')}>Porządek Mszy świętych</a></li>
+          <li><a href={href('/ogloszenia/')}>Ogłoszenia duszpasterskie</a></li>
+          <li><a href={href('/kalendarz/')}>Kalendarz wydarzeń</a></li>
+          <li><a href={href('/sakramenty/')}>Sakramenty</a></li>
+          <li><a href={href('/ofiara/')}>Ofiara na parafię</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>O stronie</h2>
+        <ul>
+          <li><a href={href('/dostepnosc/')}>Deklaracja dostępności</a></li>
+          <li><a href={href('/parafia/')}>Historia i duszpasterze</a></li>
+          <li><a href={href('/kalendarz.ics')}>Kalendarz do telefonu (.ics)</a></li>
+        </ul>
+      </div>
+    </div>
+    <blockquote class="footer-verse">
+      „Przyjdźcie do Mnie wszyscy, którzy utrudzeni i obciążeni jesteście, a Ja was pokrzepię.”
+      <cite>(Mt 11,28)</cite>
+    </blockquote>
+    <p class="footer-fiction">
+      <strong>Uwaga:</strong> to fikcyjna parafia. Strona jest pokazowym projektem portfolio, który ilustruje
+      nowoczesną przebudowę przestarzałego serwisu parafialnego. Nazwiska, adresy, numery telefonów i konto bankowe są
+      zmyślone.
+    </p>
+  </div>
+</footer>

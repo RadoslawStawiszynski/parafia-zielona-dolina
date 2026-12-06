@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { formatDatePL } from '../../lib/date';
+import { seasonFor, SEASON_NAME } from '../../lib/liturgy';
+import { getAnnouncements, getParish, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getAnnouncements();
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, newer: all[i - 1], older: all[i + 1] },
+  }));
+}
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const parish = await getParish();
+---
+
+<BaseLayout
+  title={`Ogłoszenia: ${entry.data.title}, ${formatDatePL(entry.data.date, 'medium')}`}
+  description={entry.data.summary ?? `Ogłoszenia duszpasterskie na ${formatDatePL(entry.data.date, 'long')}.`}
+  path={`/ogloszenia/${entry.id}/`}
+>
+  <PageHead title={entry.data.title} crumbs={[{ label: 'Ogłoszenia', href: '/ogloszenia/' }]} lead={`${formatDatePL(entry.data.date, 'long')} · ${SEASON_NAME[seasonFor(entry.data.date)]}`}>
+    <div class="btn-row no-print">
+      <button type="button" class="btn" data-print>Drukuj ogłoszenia</button>
+      <a class="btn btn--ghost" href={href('/intencje/')}>Intencje mszalne</a>
+    </div>
+  </PageHead>
+  <section class="section">
+    <div class="wrap">
+      <p class="print-only"><strong>{parish.name}</strong>, {parish.street}, {parish.postalCode}. Tel. {parish.phone}. {parish.web}</p>
+      <article class="prose">
+        <Content />
+      </article>
+      <nav class="tabs no-print" aria-label="Sąsiednie ogłoszenia" style="margin-top:2.5rem">
+        {older && <a class="btn btn--ghost" href={href(`/ogloszenia/${older.id}/`)} rel="prev">← Starsze: {older.data.title}</a>}
+        {newer && <a class="btn btn--ghost" href={href(`/ogloszenia/${newer.id}/`)} rel="next">Nowsze: {newer.data.title} →</a>}
+      </nav>
+    </div>
+  </section>
+</BaseLayout>

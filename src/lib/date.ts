@@ -66,7 +66,7 @@ export function weekdayOf(iso: ISODate): Weekday {
   return WEEKDAYS[dayOfWeek(iso)] as Weekday;
 }
 
-export type DateStyle = 'long' | 'medium' | 'short' | 'dayMonth' | 'monthYear';
+export type DateStyle = 'long' | 'medium' | 'short' | 'dayMonth' | 'monthYear' | 'weekdayDayMonth';
 
 export function formatDatePL(iso: ISODate, style: DateStyle = 'long'): string {
   const d = toUTC(iso);
@@ -76,6 +76,7 @@ export function formatDatePL(iso: ISODate, style: DateStyle = 'long'): string {
     short: { day: 'numeric', month: 'short' },
     dayMonth: { day: 'numeric', month: 'long' },
     monthYear: { month: 'long', year: 'numeric' },
+    weekdayDayMonth: { weekday: 'long', day: 'numeric', month: 'long' },
   };
   return new Intl.DateTimeFormat('pl-PL', { ...opts[style], timeZone: 'UTC' }).format(d);
 }

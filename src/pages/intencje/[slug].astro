@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import IntentionsWeek from '../../components/IntentionsWeek.astro';
+import { formatDatePL } from '../../lib/date';
+import { getIntentionWeeks, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const weeks = await getIntentionWeeks();
+  return weeks.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<BaseLayout
+  title={`Intencje mszalne, tydzień od ${formatDatePL(entry.data.weekOf, 'dayMonth')}`}
+  description={`Intencje Mszy świętych w tygodniu od ${formatDatePL(entry.data.weekOf, 'medium')}.`}
+  path={`/intencje/${entry.id}/`}
+>
+  <PageHead title={`Intencje: tydzień od ${formatDatePL(entry.data.weekOf, 'dayMonth')}`} crumbs={[{ label: 'Intencje', href: '/intencje/' }]}>
+    <div class="btn-row no-print"><button type="button" class="btn" data-print>Drukuj</button></div>
+  </PageHead>
+  <section class="section">
+    <div class="wrap measure">
+      <IntentionsWeek {...entry.data} />
+      <p class="no-print"><a href={href('/intencje/')}>← Wszystkie tygodnie</a></p>
+    </div>
+  </section>
+</BaseLayout>

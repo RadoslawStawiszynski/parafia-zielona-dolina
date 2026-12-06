@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { href } from '../lib/site';
+
+const items = [
+  { title: 'Historia parafii', text: 'Od drewnianej kaplicy na Łące do dzisiejszego kościoła.', to: '/historia/' },
+  { title: 'Duszpasterze', text: 'Proboszcz, wikariusze i kapłan rezydent.', to: '/duszpasterze/' },
+  { title: 'Galeria', text: 'Ilustracje inspirowane naszym kościołem i doliną.', to: '/galeria/' },
+  { title: 'Ofiara na parafię', text: 'Jak wesprzeć remonty i dzieła charytatywne.', to: '/ofiara/' },
+  { title: 'Kontakt i dojazd', text: 'Adres, telefon, godziny kancelarii.', to: '/kontakt/' },
+  { title: 'Deklaracja dostępności', text: 'Jak dbamy o to, by strona była czytelna dla każdego.', to: '/dostepnosc/' },
+];
+---
+
+<BaseLayout title="Parafia" description="Historia parafii, duszpasterze, galeria, ofiara i kontakt." path="/parafia/">
+  <PageHead title="Nasza parafia" lead="Kilka słów o tym, kim jesteśmy i kto się o nas troszczy." />
+  <section class="section">
+    <div class="wrap grid grid--3">
+      {
+        items.map((i) => (
+          <a class="card archive-item" href={href(i.to)}>
+            <strong>{i.title}</strong>
+            <span>{i.text}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

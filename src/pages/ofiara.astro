@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { getParish, href } from '../lib/site';
+
+const parish = await getParish();
+const raised = 18420;
+const goal = 40000;
+---
+
+<BaseLayout title="Ofiara na parafię" description="Jak wesprzeć parafię: taca, przelew, ofiara w kancelarii. Dane konta w tym demo są fikcyjne." path="/ofiara/">
+  <PageHead title="Ofiara na parafię" lead="Dziękujemy za każdą ofiarę. Dzięki Wam utrzymujemy kościół, pomagamy potrzebującym i prowadzimy życie wspólnoty." crumbs={[{ label: 'Parafia', href: '/parafia/' }]} />
+  <section class="section">
+    <div class="wrap">
+      <p class="notice notice--demo measure">
+        <strong>To strona demonstracyjna.</strong> Parafia jest fikcyjna, a numer konta poniżej jest przykładowy i
+        <strong>nie istnieje</strong>. Nie wykonuj przelewu. Nie ma tu żadnej płatności online ani bramki płatniczej.
+      </p>
+      <div class="grid grid--2" style="margin-top:1.5rem;align-items:start">
+        <div class="card">
+          <h2>Przelew tradycyjny</h2>
+          <dl class="facts">
+            <dt>Odbiorca</dt><dd>{parish.bank.holder}</dd>
+            <dt>Bank</dt><dd>{parish.bank.bankName}</dd>
+            <dt>Numer konta</dt><dd><strong>{parish.bank.account}</strong> <span class="tag">PRZYKŁAD, FIKCYJNY</span></dd>
+            <dt>Tytuł</dt><dd>{parish.bank.title}</dd>
+          </dl>
+          <p class="meta" style="margin-top:1rem">W prawdziwej parafii w tym miejscu znajdowałby się numer rachunku parafialnego, najlepiej z możliwością skopiowania jednym kliknięciem.</p>
+        </div>
+        <div class="card">
+          <h2>Inne sposoby</h2>
+          <ul>
+            <li>Ofiara na tacę podczas Mszy świętej.</li>
+            <li>Ofiara przekazana osobiście w kancelarii parafialnej (<a href={href('/msze/')}>godziny</a>).</li>
+            <li>Ofiara na Caritas: puszka w kruchcie albo wtorki 9:00–11:00 w domu parafialnym.</li>
+            <li>Dar rzeczowy dla potrzebujących: trwała żywność, środki czystości (kosz w kruchcie).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem">
+        <h2>Remont dachu zakrystii</h2>
+        <p>Zebrano {raised.toLocaleString('pl-PL')} zł z potrzebnych {goal.toLocaleString('pl-PL')} zł. Bóg zapłać!</p>
+        <progress class="progress" value={raised} max={goal} aria-label="Postęp zbiórki na dach zakrystii">{Math.round((raised / goal) * 100)}%</progress>
+        <p class="meta">Dane przykładowe. Aktualizuje je sekretarka w ogłoszeniach.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

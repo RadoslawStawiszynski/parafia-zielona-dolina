@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroArt from '../components/HeroArt.astro';
+import EventItem from '../components/EventItem.astro';
+import { localNow, formatDatePL } from '../lib/date';
+import { seasonFor, SEASON_NAME } from '../lib/liturgy';
+import { todaySummary } from '../lib/today';
+import { buildToday, getAnnouncements, getParish, getSchedule, getScheduleData, getUpcomingEvents, href } from '../lib/site';
+import { getCollection } from 'astro:content';
+
+const parish = await getParish();
+const schedule = await getSchedule();
+const scheduleData = await getScheduleData();
+const today = buildToday();
+const now = { ...localNow(), date: today };
+const summary = todaySummary(schedule, now);
+const announcements = await getAnnouncements();
+const latest = announcements[0];
+const events = await getUpcomingEvents(today, 4);
+const sakramenty = (await getCollection('sakramenty')).sort((a, b) => a.data.order - b.data.order);
+const season = SEASON_NAME[seasonFor(today)];
+const scheduleJson = JSON.stringify(schedule).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  home
+  title="Strona główna"
+  description="Parafia św. Józefa Robotnika w Zielonej Dolinie (fikcyjna): porządek Mszy świętych, ogłoszenia, intencje, kalendarz, sakramenty i pielgrzymki. Projekt portfolio."
+  path="/"
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <HeroArt />
+    <div class="wrap hero__inner">
+      <div>
+        <span class="eyebrow">{season} · {formatDatePL(today, 'medium')}</span>
+        <h1 id="hero-title">Witamy w parafii św. Józefa Robotnika</h1>
+        <p class="hero__lead">{parish.tagline}. Zajrzyj, kiedy są Msze święte, co ogłaszamy w tym tygodniu i jak załatwić sprawy w kancelarii.</p>
+        <div class="btn-row">
+          <a class="btn" href={href('/msze/')}>Porządek Mszy świętych</a>
+          <a class="btn btn--ghost" href={href('/ogloszenia/')}>Ogłoszenia na ten tydzień</a>
+        </div>
+      </div>
+
+      <section class="card today-card" aria-labelledby="today-title">
+        <h2 id="today-title">Najbliższe Msze święte</h2>
+        <p class="meta" id="today-date">{summary.dateLabel}</p>
+        <ul class="mass-list" id="today-masses">
+          {
+            summary.masses.map((m) => (
+              <li>
+                <span class="mass-time">{m.time}</span>
+                <span>
+                  <span class="mass-when">{m.when}</span>
+                  {m.note && <span class="mass-note">{m.note}</span>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="notice" id="today-notes" hidden={summary.notes.length === 0}>{summary.notes.join(' · ')}</p>
+        <dl class="facts" style="margin-top:1rem">
+          <dt>Spowiedź</dt>
+          <dd id="today-confession">{summary.confession}</dd>
+          <dt>Kancelaria</dt>
+          <dd id="today-office">{summary.office}</dd>
+        </dl>
+        <script type="application/json" id="schedule-json" set:html={scheduleJson} />
+      </section>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ogl-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="ogl-title">Ogłoszenia na ten tydzień</h2>
+        <a href={href('/ogloszenia/')}>Wszystkie ogłoszenia</a>
+      </div>
+      {
+        latest && (
+          <div class="grid grid--2">
+            <article class="card">
+              <p class="meta">{formatDatePL(latest.data.date, 'long')}</p>
+              <h3>{latest.data.title}</h3>
+              <p>{latest.data.summary}</p>
+              <div class="btn-row">
+                <a class="btn" href={href(`/ogloszenia/${latest.id}/`)}>Czytaj ogłoszenia</a>
+                <a class="btn btn--ghost" href={href('/intencje/')}>Intencje mszalne</a>
+              </div>
+            </article>
+            <aside class="card" aria-labelledby="first-time">
+              <h3 id="first-time">Pierwszy raz u nas?</h3>
+              <ol>
+                <li>Msze święte są otwarte dla wszystkich, nie trzeba się zapisywać.</li>
+                <li>Kościół ma podjazd dla wózków oraz pętlę indukcyjną dla osób niedosłyszących.</li>
+                <li>W sprawach sakramentów zacznij od <a href={href('/sakramenty/')}>listy wymaganych dokumentów</a>.</li>
+                <li>Jeśli czujesz się samotny albo potrzebujesz rozmowy, zadzwoń do kancelarii: <a href={`tel:${parish.phone.replace(/\s/g, '')}`}>{parish.phone}</a>.</li>
+              </ol>
+            </aside>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="ev-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="ev-title">Najbliższe wydarzenia</h2>
+        <a href={href('/kalendarz/')}>Cały kalendarz</a>
+      </div>
+      {
+        events.length > 0 ? (
+          <ul class="event-list">
+            {events.map((e) => <EventItem slug={e.id} {...e.data} />)}
+          </ul>
+        ) : (
+          <p>Nie ma teraz zaplanowanych wydarzeń. Zajrzyj do <a href={href('/kalendarz/')}>kalendarza</a>.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sak-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="sak-title">Sakramenty: co przygotować</h2>
+        <a href={href('/sakramenty/')}>Wszystkie sakramenty</a>
+      </div>
+      <div class="grid grid--3">
+        {
+          sakramenty.map((s) => (
+            <a class="card archive-item" href={href(`/sakramenty/${s.id}/`)}>
+              <strong>{s.data.title}</strong>
+              <span class="meta">{s.data.summary}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="week-title">
+    <div class="wrap grid grid--2">
+      <div>
+        <h2 id="week-title">Kancelaria parafialna</h2>
+        <p>Wejście od ulicy Kościelnej, obok bocznej nawy. Kancelaria ma podjazd i jest przystosowana dla osób z niepełnosprawnościami.</p>
+        <table>
+          <caption class="sr-only">Godziny otwarcia kancelarii</caption>
+          <tbody>
+            {
+              (['monday', 'tuesday', 'wednesday', 'thursday', 'friday'] as const).map((d) => {
+                const pl = { monday: 'Poniedziałek', tuesday: 'Wtorek', wednesday: 'Środa', thursday: 'Czwartek', friday: 'Piątek' }[d];
+                const iv = scheduleData.office[d];
+                return (
+                  <tr>
+                    <th scope="row">{pl}</th>
+                    <td>{iv.length ? iv.map((i) => `${i.from}–${i.to}`).join(', ') : 'nieczynna'}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Potrzebujesz pomocy?</h2>
+        <p>Jeśli ktoś bliski jest ciężko chory, kapłan przyjdzie o każdej porze. Zadzwoń pod numer podany w kancelarii i w gablocie przy wejściu. <a href={href('/sakramenty/namaszczenie/')}>Dowiedz się więcej o namaszczeniu chorych</a>.</p>
+        <p>W trudnej sytuacji materialnej zgłoś się do Caritas: wtorki 9:00–11:00, dom parafialny.</p>
+        <p><a class="btn btn--ghost" href={href('/kontakt/')}>Dane kontaktowe</a></p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/today';
+  </script>
+</BaseLayout>

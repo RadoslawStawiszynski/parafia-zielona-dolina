@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import EventItem from '../../components/EventItem.astro';
+import { addDays, compareISO, formatDatePL } from '../../lib/date';
+import { dateRange } from '../../lib/format';
+import { groupByLiturgicalWeek, movableFeasts } from '../../lib/liturgy';
+import { buildToday, getUpcomingEvents, href } from '../../lib/site';
+
+const today = buildToday();
+const upcoming = await getUpcomingEvents(today);
+const soonLimit = addDays(today, 28);
+// Wydarzenia już trwające grupujemy w bieżącym tygodniu
+const keyed = upcoming.map((e) => ({ e, key: compareISO(e.data.date, today) < 0 ? today : e.data.date }));
+const soon = groupByLiturgicalWeek(keyed.filter((x) => compareISO(x.key, soonLimit) <= 0), (x) => x.key);
+const later = keyed.filter((x) => compareISO(x.key, soonLimit) > 0);
+const byMonth = new Map<string, typeof later>();
+for (const x of later) {
+  const k = x.key.slice(0, 7);
+  byMonth.set(k, [...(byMonth.get(k) ?? []), x]);
+}
+const years = [...new Set(upcoming.map((e) => Number(e.data.date.slice(0, 4))))];
+const feasts = years.map((y) => ({ year: y, ...movableFeasts(y) }));
+---
+
+<BaseLayout title="Kalendarz wydarzeń" description="Kalendarz wydarzeń parafialnych z możliwością zapisania do kalendarza w telefonie (iCal)." path="/kalendarz/">
+  <PageHead title="Kalendarz wydarzeń" lead="Uroczystości, rekolekcje, spotkania wspólnot i pomoc potrzebującym. Cały kalendarz możesz dodać do telefonu, a każde wydarzenie osobno." />
+  <section class="section">
+    <div class="wrap grid grid--2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start">
+      <div style="grid-column: span 1">
+        <div class="btn-row">
+          <a class="btn" href={href('/kalendarz.ics')} download>Pobierz kalendarz (.ics)</a>
+        </div>
+        <p class="meta">Plik .ics otworzysz w kalendarzu Google, Apple, Outlook i w większości telefonów. Zawiera wszystkie nadchodzące wydarzenia.</p>
+
+        {
+          upcoming.length === 0 && <p>Nie ma teraz zaplanowanych wydarzeń.</p>
+        }
+        {
+          soon.map((g) => (
+            <section aria-labelledby={`w-${g.start}`}>
+              <h2 id={`w-${g.start}`}>Tydzień {dateRange(g.start, g.end)}</h2>
+              <ul class="event-list">
+                {g.items.map((x) => <EventItem slug={x.e.id} {...x.e.data} />)}
+              </ul>
+            </section>
+          ))
+        }
+        {
+          [...byMonth.entries()].map(([k, list]) => (
+            <section aria-labelledby={`m-${k}`}>
+              <h2 id={`m-${k}`} style="text-transform:capitalize">{formatDatePL(`${k}-01`, 'monthYear')}</h2>
+              <ul class="event-list">
+                {list.map((x) => <EventItem slug={x.e.id} {...x.e.data} />)}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      <aside class="card">
+        <h2>Święta ruchome</h2>
+        <p class="meta">Daty wyliczane automatycznie z daty Wielkanocy.</p>
+        {
+          feasts.map((f) => (
+            <>
+              <h3>{f.year}</h3>
+              <dl class="facts">
+                <dt>Popielec</dt>
+                <dd>{formatDatePL(f.popielec, 'dayMonth')}</dd>
+                <dt>Wielkanoc</dt>
+                <dd>{formatDatePL(f.wielkanoc, 'dayMonth')}</dd>
+                <dt>Wniebowstąpienie</dt>
+                <dd>{formatDatePL(f.wniebowstapienie, 'dayMonth')}</dd>
+                <dt>Zesłanie Ducha Świętego</dt>
+                <dd>{formatDatePL(f.zesłanieDucha, 'dayMonth')}</dd>
+                <dt>Boże Ciało</dt>
+                <dd>{formatDatePL(f.bozeCialo, 'dayMonth')}</dd>
+              </dl>
+            </>
+          ))
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

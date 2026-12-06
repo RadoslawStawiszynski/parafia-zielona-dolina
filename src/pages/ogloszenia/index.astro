@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { formatDatePL } from '../../lib/date';
+import { seasonFor, SEASON_NAME } from '../../lib/liturgy';
+import { getAnnouncements, href } from '../../lib/site';
+
+const all = await getAnnouncements();
+const [latest, ...older] = all;
+---
+
+<BaseLayout
+  title="Ogłoszenia duszpasterskie"
+  description="Ogłoszenia duszpasterskie parafii na każdą niedzielę, wraz z archiwum. Strona przyjazna drukowi."
+  path="/ogloszenia/"
+>
+  <PageHead title="Ogłoszenia duszpasterskie" lead="Ogłoszenia na każdą niedzielę. Każdą stronę można wydrukować dużą czcionką i zanieść osobom, które nie korzystają z internetu." />
+  <section class="section">
+    <div class="wrap">
+      <div class="tabs">
+        <a class="btn" href={href('/ogloszenia/')} aria-current="page">Ogłoszenia</a>
+        <a class="btn btn--ghost" href={href('/intencje/')}>Intencje mszalne</a>
+      </div>
+      {
+        latest && (
+          <article class="card" style="margin-bottom:2rem;border-top:6px solid var(--gold-bright)">
+            <p class="meta">
+              Najnowsze · {formatDatePL(latest.data.date, 'long')} · {SEASON_NAME[seasonFor(latest.data.date)]}
+            </p>
+            <h2 style="margin-top:0">{latest.data.title}</h2>
+            <p>{latest.data.summary}</p>
+            <a class="btn" href={href(`/ogloszenia/${latest.id}/`)}>Czytaj ogłoszenia</a>
+          </article>
+        )
+      }
+      <h2>Archiwum</h2>
+      <ul class="archive-list">
+        {
+          older.map((a) => (
+            <li>
+              <a class="archive-item" href={href(`/ogloszenia/${a.id}/`)}>
+                <strong>{a.data.title}</strong>
+                <span class="meta">
+                  {formatDatePL(a.data.date, 'long')}
+                  {a.data.summary ? ` · ${a.data.summary}` : ''}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

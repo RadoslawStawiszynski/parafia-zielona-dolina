@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { dateRange, timeRange } from '../../lib/format';
+import { CATEGORY_LABEL, getEvents, href } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getEvents();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.summary} path={`/kalendarz/${entry.id}/`}>
+  <PageHead title={d.title} lead={d.summary} crumbs={[{ label: 'Kalendarz', href: '/kalendarz/' }]} />
+  <section class="section">
+    <div class="wrap grid grid--2" style="align-items:start">
+      <article class="prose"><Content /></article>
+      <aside class="card">
+        <h2>Szczegóły</h2>
+        <dl class="facts">
+          <dt>Kiedy</dt>
+          <dd>{dateRange(d.date, d.endDate)}</dd>
+          <dt>Godzina</dt>
+          <dd>{timeRange(d.time, d.endTime)}</dd>
+          <dt>Gdzie</dt>
+          <dd>{d.place}</dd>
+          <dt>Rodzaj</dt>
+          <dd>{CATEGORY_LABEL[d.category]}</dd>
+        </dl>
+        <p class="btn-row">
+          <a class="btn" href={href(`/kalendarz/${entry.id}.ics`)} download>Dodaj do kalendarza</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

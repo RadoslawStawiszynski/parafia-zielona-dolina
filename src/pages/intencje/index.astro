@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import IntentionsWeek from '../../components/IntentionsWeek.astro';
+import { formatDatePL } from '../../lib/date';
+import { liturgicalWeekStart } from '../../lib/liturgy';
+import { buildToday, getIntentionWeeks, href } from '../../lib/site';
+
+const weeks = await getIntentionWeeks();
+const thisWeek = liturgicalWeekStart(buildToday());
+const current = weeks.find((w) => w.data.weekOf === thisWeek) ?? weeks[0];
+const archive = weeks.filter((w) => w !== current);
+---
+
+<BaseLayout title="Intencje mszalne" description="Intencje Mszy świętych w bieżącym tygodniu oraz archiwum poprzednich tygodni." path="/intencje/">
+  <PageHead title="Intencje mszalne" lead="Wykaz intencji na tydzień, od niedzieli do soboty. Intencję można zamówić w kancelarii lub w zakrystii." />
+  <section class="section">
+    <div class="wrap">
+      <div class="tabs">
+        <a class="btn btn--ghost" href={href('/ogloszenia/')}>Ogłoszenia</a>
+        <a class="btn" href={href('/intencje/')} aria-current="page">Intencje mszalne</a>
+      </div>
+      <div class="grid grid--2" style="align-items:start">
+        <div>
+          {current && (
+            <>
+              <h2 style="margin-top:0">Ten tydzień</h2>
+              <IntentionsWeek {...current.data} />
+            </>
+          )}
+        </div>
+        <aside>
+          <div class="card">
+            <h2>Jak zamówić intencję?</h2>
+            <p>Intencję mszalną zgłaszasz osobiście w kancelarii w godzinach jej otwarcia albo w zakrystii po Mszy. Podaj imię osoby (dla zmarłych) lub krótki opis intencji i wybierz dzień oraz godzinę. Wysokość ofiary mszalnej określa zwyczaj diecezji. Nie jest ona zapłatą za Mszę, lecz ofiarą składaną na utrzymanie kapłanów i potrzeby Kościoła.</p>
+          </div>
+          <h2>Archiwum</h2>
+          <ul class="archive-list">
+            {
+              archive.map((w) => (
+                <li>
+                  <a class="archive-item" href={href(`/intencje/${w.id}/`)}>
+                    <strong>Tydzień od {formatDatePL(w.data.weekOf, 'dayMonth')}</strong>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

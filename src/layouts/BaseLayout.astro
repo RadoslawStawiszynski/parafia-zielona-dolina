@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { absoluteUrl, getParish, href } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  home?: boolean;
+}
+const { title, description, path, noindex = false, home = false } = Astro.props;
+const p = await getParish();
+const fullTitle = home ? `${p.name} w Zielonej Dolinie` : `${title} | ${p.name}`;
+const canonical = absoluteUrl(path);
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#1d5640" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="alternate" type="text/calendar" title="Kalendarz parafii" href={href('/kalendarz.ics')} />
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        d.classList.add('js');
+        try {
+          const s = JSON.parse(localStorage.getItem('pzd-a11y') || '{}');
+          if (s.text && s.text !== 'normal') d.dataset.text = s.text;
+          const hc = s.contrast ? s.contrast === 'high' : window.matchMedia('(prefers-contrast: more)').matches;
+          if (hc) d.dataset.contrast = 'high';
+        } catch {
+          /* brak dostępu do localStorage: zostają ustawienia domyślne */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#tresc">Przejdź do treści</a>
+    <Header parishName={p.name} town={p.town} phone={p.phone} />
+    <main id="tresc" tabindex="-1">
+      <slot />
+    </main>
+    <Footer parishName={p.name} street={p.street} postalCode={p.postalCode} phone={p.phone} email={p.email} />
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>

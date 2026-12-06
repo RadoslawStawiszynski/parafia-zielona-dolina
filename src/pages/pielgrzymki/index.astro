@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Art from '../../components/Art.astro';
+import { compareISO } from '../../lib/date';
+import { dateRange } from '../../lib/format';
+import { href } from '../../lib/site';
+
+const all = (await getCollection('pielgrzymki')).sort((a, b) => compareISO(a.data.date, b.data.date));
+---
+
+<BaseLayout title="Pielgrzymki" description="Pielgrzymki parafialne: jednodniowa na Jasną Górę, dwudniowa na Kalwarię i ośmiodniowa do Rzymu i Asyżu. Zapisy przez formularz." path="/pielgrzymki/">
+  <PageHead title="Pielgrzymki parafialne" lead="Wspólna droga do miejsc świętych. Każdą pielgrzymkę prowadzi kapłan, a zapisy możesz złożyć przez stronę." />
+  <section class="section">
+    <div class="wrap grid grid--3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))">
+      {
+        all.map((p, i) => (
+          <article class="figure">
+            <Art {...p.data.art} label="" idPrefix={`pg${i}`} />
+            <figcaption>
+              <strong>{p.data.title}</strong>
+              <span class="meta">{dateRange(p.data.date, p.data.endDate)}</span>
+              <p style="margin-top:0.6rem">{p.data.summary}</p>
+              <p><strong>{p.data.price}</strong></p>
+              <a class="btn" href={href(`/pielgrzymki/${p.id}/`)}>Szczegóły i zapisy</a>
+            </figcaption>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

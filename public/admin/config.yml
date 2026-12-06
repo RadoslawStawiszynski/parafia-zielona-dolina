@@ -1,0 +1,280 @@
+# Konfiguracja Decap CMS dla strony parafii.
+# DEMO: backend jest szablonem; nie ma realnego repozytorium. Aby uruchomić panel:
+#   1) lokalnie:   npx decap-server   (w drugim terminalu)  +  npm run dev  -> http://localhost:4321/admin/
+#   2) produkcyjnie: wpisz własne repo i wybierz backend (github + OAuth, gitlab, albo git-gateway w Netlify).
+# Szczegóły w README.md.
+backend:
+  name: github
+  repo: TWOJ-LOGIN/parafia-zielona-dolina # <- zmień na własne repozytorium
+  branch: main
+  commit_messages:
+    create: 'content: dodano {{collection}} "{{slug}}"'
+    update: 'content: zmieniono {{collection}} "{{slug}}"'
+    delete: 'content: usunięto {{collection}} "{{slug}}"'
+
+local_backend: true # działa tylko na localhost z uruchomionym `npx decap-server`
+locale: pl
+media_folder: public/uploads
+public_folder: /uploads
+publish_mode: simple # zmiana trafia od razu do gałęzi; "editorial_workflow" włącza akceptację przez proboszcza
+
+# Wspólne definicje pól (kotwice YAML)
+_time: &time
+  { label: Godzina, name: time, widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Wpisz godzinę w formacie GG:MM, np. 07:30'], hint: 'Format GG:MM, np. 07:30 albo 18:00' }
+_date: &date
+  { label: Data, name: date, widget: datetime, format: 'YYYY-MM-DD', date_format: 'DD.MM.YYYY', time_format: false, picker_utc: true }
+_mass_fields: &mass_fields
+  - *time
+  - { label: Dopisek, name: note, widget: string, required: false, hint: 'Np. z udziałem dzieci' }
+  - { label: 'Msza niedzielna odprawiana w sobotę wieczorem', name: vigil, widget: boolean, required: false, default: false }
+_interval_fields: &interval_fields
+  - { label: Od, name: from, widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Format GG:MM'] }
+  - { label: Do, name: to, widget: string, pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Format GG:MM'] }
+  - { label: Dopisek, name: note, widget: string, required: false }
+_weekplan_masses: &weekplan_masses
+  - { label: Poniedziałek, name: monday, widget: list, required: false, fields: *mass_fields }
+  - { label: Wtorek, name: tuesday, widget: list, required: false, fields: *mass_fields }
+  - { label: Środa, name: wednesday, widget: list, required: false, fields: *mass_fields }
+  - { label: Czwartek, name: thursday, widget: list, required: false, fields: *mass_fields }
+  - { label: Piątek, name: friday, widget: list, required: false, fields: *mass_fields }
+  - { label: Sobota, name: saturday, widget: list, required: false, fields: *mass_fields }
+  - { label: Niedziela, name: sunday, widget: list, required: false, fields: *mass_fields }
+_weekplan_intervals: &weekplan_intervals
+  - { label: Poniedziałek, name: monday, widget: list, required: false, fields: *interval_fields }
+  - { label: Wtorek, name: tuesday, widget: list, required: false, fields: *interval_fields }
+  - { label: Środa, name: wednesday, widget: list, required: false, fields: *interval_fields }
+  - { label: Czwartek, name: thursday, widget: list, required: false, fields: *interval_fields }
+  - { label: Piątek, name: friday, widget: list, required: false, fields: *interval_fields }
+  - { label: Sobota, name: saturday, widget: list, required: false, fields: *interval_fields }
+  - { label: Niedziela, name: sunday, widget: list, required: false, fields: *interval_fields }
+
+collections:
+  - name: ogloszenia
+    label: Ogłoszenia duszpasterskie
+    label_singular: ogłoszenia na niedzielę
+    folder: src/content/ogloszenia
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{fields.date}}'
+    summary_fields: ['title', 'date']
+    sortable_fields: ['date']
+    fields:
+      - { label: 'Nazwa niedzieli', name: title, widget: string, hint: 'Np. III Niedziela Adwentu' }
+      - { <<: *date, label: 'Data niedzieli' }
+      - { label: 'Krótkie streszczenie (widoczne na stronie głównej)', name: summary, widget: text, required: false }
+      - { label: 'Roboczy (nie publikuj)', name: draft, widget: boolean, default: false, required: false }
+      - label: Treść ogłoszeń
+        name: body
+        widget: markdown
+        hint: 'Użyj nagłówków (##) dla działów oraz listy numerowanej. Link do intencji: [Intencje](../../intencje/)'
+        buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list]
+        editor_components: []
+
+  - name: intencje
+    label: Intencje mszalne (tygodnie)
+    label_singular: tydzień intencji
+    folder: src/content/intencje
+    extension: yaml
+    create: true
+    slug: '{{fields.weekOf}}'
+    fields:
+      - { <<: *date, label: 'Niedziela rozpoczynająca tydzień', name: weekOf }
+      - { label: Uwaga ogólna, name: note, widget: string, required: false }
+      - label: Dni
+        name: days
+        widget: list
+        summary: '{{fields.date}} {{fields.label}}'
+        fields:
+          - *date
+          - { label: 'Nazwa dnia (opcjonalnie)', name: label, widget: string, required: false }
+          - label: Msze i intencje
+            name: masses
+            widget: list
+            summary: '{{fields.time}}: {{fields.intention}}'
+            fields:
+              - *time
+              - { label: Intencja, name: intention, widget: string }
+
+  - name: wydarzenia
+    label: Kalendarz wydarzeń
+    label_singular: wydarzenie
+    folder: src/content/wydarzenia
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{fields.date}}-{{slug}}'
+    summary: '{{date}} {{title}}'
+    sortable_fields: ['date', 'title']
+    fields:
+      - { label: Nazwa, name: title, widget: string }
+      - *date
+      - { <<: *date, label: 'Ostatni dzień (dla wydarzeń kilkudniowych)', name: endDate, required: false }
+      - { <<: *time, required: false, label: Godzina rozpoczęcia }
+      - { <<: *time, required: false, label: Godzina zakończenia, name: endTime }
+      - { label: Miejsce, name: place, widget: string }
+      - { label: Rodzaj, name: category, widget: select, options: [{ label: Liturgia, value: liturgia }, { label: Wspólnota, value: wspolnota }, { label: Dzieci, value: dzieci }, { label: 'Pomoc (Caritas)', value: charytatywne }, { label: Pielgrzymka, value: pielgrzymka }, { label: Inne, value: inne }] }
+      - { label: Krótki opis, name: summary, widget: text }
+      - { label: 'Wyróżnione', name: featured, widget: boolean, default: false, required: false }
+      - { label: Szczegóły, name: body, widget: markdown, required: false }
+
+  - name: sakramenty
+    label: Sakramenty
+    label_singular: sakrament
+    folder: src/content/sakramenty
+    extension: md
+    format: frontmatter
+    create: false
+    fields:
+      - { label: Nazwa, name: title, widget: string }
+      - { label: Kolejność, name: order, widget: number, value_type: int }
+      - { label: Krótki opis, name: summary, widget: text }
+      - { label: Kiedy / terminy, name: when, widget: text }
+      - label: Listy do przygotowania
+        name: checklist
+        widget: list
+        fields:
+          - { label: Tytuł grupy, name: title, widget: string }
+          - { label: Punkty, name: items, widget: list, field: { label: Punkt, name: item, widget: string } }
+      - { label: Opis, name: body, widget: markdown }
+
+  - name: wspolnoty
+    label: Wspólnoty
+    label_singular: wspólnotę
+    folder: src/content/wspolnoty
+    extension: md
+    format: frontmatter
+    create: true
+    fields:
+      - { label: Nazwa, name: title, widget: string }
+      - { label: Kolejność, name: order, widget: number, value_type: int }
+      - { label: Grupa, name: group, widget: select, options: [{ label: 'Przy ołtarzu i w śpiewie', value: liturgiczne }, { label: 'Modlitwa i formacja', value: formacja }, { label: 'Dzieci i młodzież', value: dzieci-mlodziez }, { label: 'Pomoc i spotkania', value: dzialanie }] }
+      - { label: Krótki opis, name: summary, widget: text }
+      - { label: 'Kiedy i gdzie spotkania', name: meetings, widget: string }
+      - { label: Opiekun, name: leader, widget: string, required: false }
+      - { label: Opis, name: body, widget: markdown }
+
+  - name: duszpasterze
+    label: Duszpasterze
+    label_singular: duszpasterza
+    folder: src/content/duszpasterze
+    extension: md
+    format: frontmatter
+    create: true
+    fields:
+      - { label: 'Imię i nazwisko (z tytułem)', name: name, widget: string }
+      - { label: Funkcja, name: role, widget: string }
+      - { label: Kolejność, name: order, widget: number, value_type: int }
+      - { label: 'Od kiedy w parafii', name: since, widget: string }
+      - { label: E-mail, name: email, widget: string, required: false }
+      - { label: 'Numer wzoru ilustracji', name: art, widget: number, value_type: int, default: 1 }
+      - { label: Opis, name: body, widget: markdown }
+
+  - name: pielgrzymki
+    label: Pielgrzymki
+    label_singular: pielgrzymkę
+    folder: src/content/pielgrzymki
+    extension: md
+    format: frontmatter
+    create: true
+    fields:
+      - { label: Nazwa, name: title, widget: string }
+      - { <<: *date, label: Początek }
+      - { <<: *date, label: Koniec, name: endDate, required: false }
+      - { label: Cel, name: destination, widget: string }
+      - { label: Krótki opis, name: summary, widget: text }
+      - { label: Cena, name: price, widget: string }
+      - { label: Zaliczka, name: deposit, widget: string }
+      - { label: 'Liczba miejsc', name: seats, widget: number, value_type: int }
+      - { <<: *date, label: 'Zapisy do', name: deadline }
+      - { label: Opiekun, name: leader, widget: string }
+      - { label: Wyjazd, name: departure, widget: string }
+      - { label: 'W cenie', name: includes, widget: list, field: { label: Pozycja, name: item, widget: string } }
+      - label: Ilustracja
+        name: art
+        widget: object
+        fields:
+          - { label: Rodzaj, name: kind, widget: select, options: [rozeta, dolina, arkady, promienie] }
+          - { label: Paleta, name: palette, widget: select, options: [zloto, zielen, burgund, blekit] }
+          - { label: 'Numer wzoru', name: seed, widget: number, value_type: int }
+      - { label: Program, name: body, widget: markdown }
+
+  - name: ustawienia
+    label: Ustawienia strony
+    files:
+      - name: msze
+        label: 'Porządek Mszy, spowiedzi i kancelarii'
+        file: src/content/ustawienia/msze.yaml
+        fields:
+          - { label: 'Msze święte (stały tydzień)', name: masses, widget: object, fields: *weekplan_masses }
+          - { label: 'Spowiedź', name: confessions, widget: object, fields: *weekplan_intervals }
+          - { label: 'Kancelaria', name: office, widget: object, fields: *weekplan_intervals }
+          - { label: 'Uwagi ogólne', name: notes, widget: list, field: { label: Uwaga, name: note, widget: text }, required: false }
+          - label: 'Wyjątki: święta, wakacje, rekolekcje'
+            name: exceptions
+            widget: list
+            summary: '{{fields.label}}'
+            fields:
+              - { label: Nazwa, name: label, widget: string }
+              - { <<: *date, label: 'Jeden dzień', name: date, required: false }
+              - { <<: *date, label: 'Zakres od', name: from, required: false }
+              - { <<: *date, label: 'Zakres do', name: to, required: false }
+              - { label: 'Tylko w dni', name: weekdays, widget: select, multiple: true, required: false, options: [{ label: Poniedziałek, value: monday }, { label: Wtorek, value: tuesday }, { label: Środa, value: wednesday }, { label: Czwartek, value: thursday }, { label: Piątek, value: friday }, { label: Sobota, value: saturday }, { label: Niedziela, value: sunday }] }
+              - { label: 'Co zrobić z Mszami', name: mode, widget: select, options: [{ label: 'Zastąp całą listę', value: replace }, { label: 'Dodaj do zwykłych', value: add }, { label: 'Usuń wybrane godziny', value: remove }] }
+              - { label: 'Msze w tym dniu', name: masses, widget: list, required: false, fields: *mass_fields }
+              - { label: 'Godziny do usunięcia', name: remove, widget: list, required: false, field: *time }
+              - { label: 'Spowiedź w tym dniu', name: confessions, widget: list, required: false, fields: *interval_fields }
+              - { label: 'Brak spowiedzi', name: noConfessions, widget: boolean, required: false }
+              - { label: 'Kancelaria nieczynna', name: officeClosed, widget: boolean, required: false }
+              - { label: Uwaga, name: note, widget: text, required: false }
+      - name: parafia
+        label: 'Dane parafii i kontakt'
+        file: src/content/ustawienia/parafia.yaml
+        fields:
+          - { label: Nazwa, name: name, widget: string }
+          - { label: 'Nazwa skrócona', name: shortName, widget: string }
+          - { label: Patron, name: patron, widget: string }
+          - { label: Miejscowość, name: town, widget: string }
+          - { label: Ulica, name: street, widget: string }
+          - { label: 'Kod i poczta', name: postalCode, widget: string }
+          - { label: Telefon, name: phone, widget: string }
+          - { label: E-mail, name: email, widget: string }
+          - { label: 'Adres strony', name: web, widget: string }
+          - { label: Hasło, name: tagline, widget: string }
+          - label: 'Konto na ofiary'
+            name: bank
+            widget: object
+            fields:
+              - { label: Odbiorca, name: holder, widget: string }
+              - { label: Bank, name: bankName, widget: string }
+              - { label: 'Numer konta', name: account, widget: string }
+              - { label: Tytuł przelewu, name: title, widget: string }
+      - name: historia
+        label: Historia parafii
+        file: src/content/ustawienia/historia.yaml
+        fields:
+          - { label: Wprowadzenie, name: lead, widget: text }
+          - { label: 'Dlaczego ten patron', name: patronNote, widget: text }
+          - label: Wydarzenia
+            name: events
+            widget: list
+            summary: '{{fields.year}} {{fields.title}}'
+            fields:
+              - { label: Rok, name: year, widget: string }
+              - { label: Tytuł, name: title, widget: string }
+              - { label: Opis, name: text, widget: text }
+      - name: galeria
+        label: Galeria
+        file: src/content/ustawienia/galeria.yaml
+        fields:
+          - { label: Wprowadzenie, name: intro, widget: text }
+          - label: Ilustracje
+            name: items
+            widget: list
+            summary: '{{fields.title}}'
+            fields:
+              - { label: Tytuł, name: title, widget: string }
+              - { label: Opis, name: description, widget: text }
+              - { label: Rodzaj, name: kind, widget: select, options: [rozeta, dolina, arkady, promienie] }
+              - { label: Paleta, name: palette, widget: select, options: [zloto, zielen, burgund, blekit] }
+              - { label: 'Numer wzoru (seed)', name: seed, widget: number, value_type: int }

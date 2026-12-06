@@ -1,0 +1,26 @@
+---
+interface Props {
+  groups: { title: string; items: string[] }[];
+  idPrefix: string;
+}
+const { groups, idPrefix } = Astro.props;
+---
+
+{
+  groups.map((g, gi) => (
+    <fieldset class="checklist card" style="border:1px solid var(--line)">
+      <legend class="sr-only">{g.title}</legend>
+      <h3>{g.title}</h3>
+      <ul>
+        {g.items.map((item, ii) => (
+          <li>
+            <label for={`${idPrefix}-${gi}-${ii}`}>
+              <input type="checkbox" id={`${idPrefix}-${gi}-${ii}`} />
+              <span>{item}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  ))
+}

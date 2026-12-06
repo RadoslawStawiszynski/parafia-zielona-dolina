@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { href } from '../lib/site';
+---
+
+<BaseLayout title="Nie znaleziono strony" description="Nie znaleziono takiej strony." path="/404/" noindex>
+  <PageHead title="Nie znaleziono strony" lead="Przepraszamy, taka strona nie istnieje albo została przeniesiona." />
+  <section class="section">
+    <div class="wrap">
+      <div class="btn-row">
+        <a class="btn" href={href('/')}>Wróć na stronę główną</a>
+        <a class="btn btn--ghost" href={href('/msze/')}>Porządek Mszy świętych</a>
+        <a class="btn btn--ghost" href={href('/ogloszenia/')}>Ogłoszenia</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

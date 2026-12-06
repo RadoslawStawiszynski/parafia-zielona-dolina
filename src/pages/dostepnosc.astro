@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { href } from '../lib/site';
+---
+
+<BaseLayout title="Deklaracja dostępności" description="Jak ta strona dba o dostępność: większa czcionka, wysoki kontrast, obsługa klawiaturą, wersja do druku." path="/dostepnosc/">
+  <PageHead title="Deklaracja dostępności" lead="Wielu naszych parafian to osoby starsze, dlatego czytelność jest dla nas ważniejsza niż ozdobniki." crumbs={[{ label: 'Parafia', href: '/parafia/' }]} />
+  <section class="section">
+    <div class="wrap prose">
+      <h2>Co zrobiliśmy</h2>
+      <ul>
+        <li><strong>Większy tekst:</strong> przyciski A, A+ i A++ na górze każdej strony powiększają całą stronę. Ustawienie zapamiętujemy na tym urządzeniu.</li>
+        <li><strong>Wysoki kontrast:</strong> przycisk „Wysoki kontrast” przełącza stronę na czarne tło z żółtym i białym tekstem. Strona uwzględnia też ustawienie systemowe „większy kontrast”.</li>
+        <li><strong>Czytelna czcionka:</strong> do tekstu używamy kroju Atkinson Hyperlegible, zaprojektowanego z myślą o osobach słabowidzących.</li>
+        <li><strong>Klawiatura:</strong> wszystko da się obsłużyć klawiszem Tab, Enter i Spacja. Widoczny jest wyraźny kontur fokusu, a na początku strony jest odnośnik „Przejdź do treści”.</li>
+        <li><strong>Kontrast kolorów:</strong> teksty i elementy interfejsu spełniają wymagania WCAG 2.2 na poziomie AA.</li>
+        <li><strong>Czytniki ekranu:</strong> poprawne nagłówki, znaczniki obszarów strony, etykiety pól formularzy i komunikaty o błędach.</li>
+        <li><strong>Ruch:</strong> strona nie ma animacji, a jeśli system prosi o ograniczenie ruchu, nic się nie rusza.</li>
+        <li><strong>Druk:</strong> ogłoszenia, intencje i listy do sakramentów mają wersję do druku: bez menu, ze zwiększoną czcionką i czarnym tekstem na białym tle.</li>
+        <li><strong>Bez śledzenia:</strong> brak zewnętrznych skryptów, reklam i ciasteczek.</li>
+      </ul>
+      <h2>Czego jeszcze nie ma</h2>
+      <p>To projekt demonstracyjny. Nie przeprowadzono badań z udziałem osób ze szczególnymi potrzebami ani audytu zewnętrznego. Automatyczne testy (Lighthouse) potwierdzają zgodność z podstawowymi zasadami, ale nie zastępują sprawdzenia przez ludzi.</p>
+      <h2>Zgłoś problem</h2>
+      <p>Jeśli coś jest nieczytelne albo trudne w obsłudze, napisz lub zadzwoń do kancelarii (<a href={href('/kontakt/')}>kontakt</a>). Dopiszemy poprawkę.</p>
+    </div>
+  </section>
+</BaseLayout>

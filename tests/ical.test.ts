@@ -5,7 +5,7 @@ const now = new Date('2026-12-06T10:00:00Z');
 
 describe('iCalendar', () => {
   it('escapuje znaki specjalne', () => {
-    expect(escapeText('a, b; c\\d\ne')).toBe('a\\, b\; c\\\\d\\ne');
+    expect(escapeText('a, b; c\\d\ne')).toBe('a\\, b\\; c\\\\d\\ne');
   });
 
   it('składa długie linie na 75 oktetów i nie rozcina polskich znaków', () => {

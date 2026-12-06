@@ -1,0 +1,31 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Art from '../components/Art.astro';
+
+const entry = await getEntry('galeria', 'galeria');
+if (!entry) throw new Error('Brak galeria.yaml');
+---
+
+<BaseLayout title="Galeria" description="Galeria ilustracji generowanych kodem, inspirowanych kościołem i doliną. Bez zdjęć z zewnątrz." path="/galeria/">
+  <PageHead title="Galeria" lead={entry.data.intro} crumbs={[{ label: 'Parafia', href: '/parafia/' }]} />
+  <section class="section">
+    <div class="wrap grid grid--3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))">
+      {
+        entry.data.items.map((it, i) => (
+          <figure class="figure">
+            <Art kind={it.kind} palette={it.palette} seed={it.seed} label={`${it.title}. ${it.description}`} idPrefix={`g${i}`} />
+            <figcaption>
+              <strong>{it.title}</strong>
+              <span class="meta">{it.description}</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="wrap">
+      <p class="meta" style="margin-top:2rem">Ilustracje tworzy funkcja generująca SVG z ziarna (seed) i palety. Ten sam seed daje zawsze ten sam obraz.</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import MassList from '../components/MassList.astro';
+import { WEEKDAY_PL, prettyTime, formatDatePL, type Weekday } from '../lib/date';
+import { upcomingExceptions, type ScheduleException } from '../lib/schedule';
+import { dateRange } from '../lib/format';
+import { buildToday, getSchedule, getScheduleData, href } from '../lib/site';
+
+const schedule = await getSchedule();
+const data = await getScheduleData();
+const today = buildToday();
+const upcoming = upcomingExceptions(schedule, today, 400);
+const order: Weekday[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const intervals = (list: { from: string; to: string; note?: string | undefined }[]) =>
+  list.map((i) => `${prettyTime(i.from)}–${prettyTime(i.to)}${i.note ? ` (${i.note})` : ''}`).join(', ');
+
+function describe(ex: ScheduleException): string {
+  const m = (ex.masses ?? []).map((x) => prettyTime(x.time) + (x.note ? ` (${x.note})` : '')).join(', ');
+  if (ex.mode === 'replace') return m ? `Msze święte i nabożeństwa: ${m}.` : 'W tym dniu nie ma Mszy.';
+  if (ex.mode === 'add') return m ? `Dodatkowo: ${m}.` : '';
+  return `Bez godzin: ${(ex.remove ?? []).map(prettyTime).join(', ')}.`;
+}
+const scheduleJson = JSON.stringify(schedule).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title="Porządek Mszy świętych i kancelarii"
+  description="Godziny Mszy świętych, spowiedzi i kancelarii parafialnej oraz zmiany w święta i wakacje."
+  path="/msze/"
+>
+  <PageHead
+    title="Msze święte, spowiedź i kancelaria"
+    lead="Stały porządek tygodnia, a poniżej zmiany w święta i w okresach szczególnych. Wszystko pochodzi z jednego pliku, który sekretarka może zmienić bez programisty."
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <h2 style="margin-top:0">Stały porządek tygodnia</h2>
+      <div class="grid grid--3">
+        {
+          order.map((d) => (
+            <article class="card">
+              <h3>{cap(WEEKDAY_PL[d])}</h3>
+              <MassList masses={data.masses[d]} />
+              <dl class="facts" style="margin-top:0.9rem">
+                <dt>Spowiedź</dt>
+                <dd>{data.confessions[d].length ? intervals(data.confessions[d]) : 'po umówieniu'}</dd>
+                <dt>Kancelaria</dt>
+                <dd>{data.office[d].length ? intervals(data.office[d]) : 'nieczynna'}</dd>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+      <ul style="margin-top:1.5rem">
+        {data.notes.map((n) => <li>{n}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="lookup-title">
+    <div class="wrap">
+      <h2 id="lookup-title" style="margin-top:0">Sprawdź dowolny dzień</h2>
+      <p class="measure">Wybierz datę, a pokażemy porządek na ten dzień z uwzględnieniem świąt i wyjątków. Działa też w odległych terminach.</p>
+      <div class="field" style="max-width:20rem">
+        <label for="lookup-date">Data</label>
+        <input type="date" id="lookup-date" value={today} min="2026-01-01" max="2030-12-31" />
+      </div>
+      <p class="card" id="lookup-result" role="status" aria-live="polite" style="margin-top:1rem">
+        Włącz JavaScript, aby sprawdzać dowolny dzień. Poniżej znajdziesz listę najbliższych zmian.
+      </p>
+      <script type="application/json" id="schedule-json" set:html={scheduleJson} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="exc-title">
+    <div class="wrap">
+      <h2 id="exc-title" style="margin-top:0">Święta i zmiany w porządku</h2>
+      {
+        upcoming.length === 0 ? (
+          <p>Na razie nie ma zaplanowanych zmian.</p>
+        ) : (
+          <ol class="event-list" style="list-style:none;padding:0">
+            {upcoming.map(({ exception: ex, from, to }) => (
+              <li class="card">
+                <h3 style="margin-bottom:0.2rem">{ex.label}</h3>
+                <p class="meta">
+                  {dateRange(from, to === from ? undefined : to)}
+                  {ex.weekdays && ex.weekdays.length < 7 ? ` (dni: ${ex.weekdays.map((w) => WEEKDAY_PL[w]).join(', ')})` : ''}
+                </p>
+                {describe(ex) && <p>{describe(ex)}</p>}
+                {ex.confessions && <p>Spowiedź: {intervals(ex.confessions)}.</p>}
+                {ex.noConfessions && !ex.confessions && <p>W tym dniu nie ma stałych godzin spowiedzi.</p>}
+                {ex.officeClosed && <p>Kancelaria nieczynna.</p>}
+                {ex.note && <p>{ex.note}</p>}
+              </li>
+            ))}
+          </ol>
+        )
+      }
+      <p class="meta" style="margin-top:1.5rem">
+        Stan na {formatDatePL(today, 'medium')}. Aktualne wydarzenia znajdziesz w <a href={href('/kalendarz/')}>kalendarzu</a>.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/day-lookup';
+  </script>
+</BaseLayout>

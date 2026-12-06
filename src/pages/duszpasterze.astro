@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Art from '../components/Art.astro';
+
+const all = (await getCollection('duszpasterze')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(all.map(async (e) => ({ e, Content: (await render(e)).Content })));
+const palettes = ['zielen', 'zloto', 'blekit', 'burgund'] as const;
+---
+
+<BaseLayout title="Duszpasterze" description="Proboszcz i wikariusze parafii św. Józefa Robotnika w Zielonej Dolinie (postacie fikcyjne)." path="/duszpasterze/">
+  <PageHead title="Duszpasterze" lead="Kapłani pracujący w parafii. Wszystkie postacie są zmyślone na potrzeby projektu." crumbs={[{ label: 'Parafia', href: '/parafia/' }]} />
+  <section class="section">
+    <div class="wrap grid grid--2">
+      {
+        rendered.map(({ e, Content }, i) => (
+          <article class="card person">
+            <div class="avatar">
+              <Art kind="rozeta" palette={palettes[i % palettes.length] ?? 'zielen'} seed={e.data.art} label="" idPrefix={`p${i}`} class="" />
+            </div>
+            <div>
+              <h2 style="margin:0;font-size:1.3rem">{e.data.name}</h2>
+              <p class="meta"><strong>{e.data.role}</strong> · {e.data.since}</p>
+              <Content />
+              {e.data.email && <p><a href={`mailto:${e.data.email}`}>{e.data.email}</a></p>}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

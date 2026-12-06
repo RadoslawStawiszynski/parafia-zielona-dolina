@@ -1,0 +1,36 @@
+---
+import { toUTC } from '../lib/date';
+import { dateRange, timeRange } from '../lib/format';
+import { CATEGORY_LABEL, href } from '../lib/site';
+
+interface Props {
+  slug: string;
+  title: string;
+  date: string;
+  endDate?: string | undefined;
+  time?: string | undefined;
+  endTime?: string | undefined;
+  place: string;
+  category: string;
+  summary: string;
+}
+const { slug, title, date, endDate, time, endTime, place, category, summary } = Astro.props;
+const d = toUTC(date);
+const month = new Intl.DateTimeFormat('pl-PL', { month: 'short', timeZone: 'UTC' }).format(d).replace('.', '');
+---
+
+<li class="event">
+  <div class="event__date" aria-hidden="true">
+    <span class="event__day">{d.getUTCDate()}</span>
+    <span class="event__month">{month}</span>
+  </div>
+  <div>
+    <h3><a href={href(`/kalendarz/${slug}/`)}>{title}</a></h3>
+    <p class="meta">
+      <span class="sr-only">Termin: </span>{dateRange(date, endDate)}{time ? `, godz. ${timeRange(time, endTime)}` : ''}
+      · {place}
+    </p>
+    <p>{summary}</p>
+    <p><span class="tag">{CATEGORY_LABEL[category] ?? category}</span></p>
+  </div>
+</li>

@@ -1,0 +1,33 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+
+const entry = await getEntry('historia', 'historia');
+if (!entry) throw new Error('Brak historia.yaml');
+const h = entry.data;
+---
+
+<BaseLayout title="Historia parafii" description="Historia parafii św. Józefa Robotnika w Zielonej Dolinie (fikcyjna): od kaplicy z 1956 roku do dziś." path="/historia/">
+  <PageHead title="Historia parafii" lead={h.lead} crumbs={[{ label: 'Parafia', href: '/parafia/' }]} />
+  <section class="section">
+    <div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start">
+      <ol class="timeline">
+        {
+          h.events.map((e) => (
+            <li>
+              <span class="timeline__year">{e.year}</span>
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <aside class="card">
+        <h2>Dlaczego św. Józef Robotnik?</h2>
+        <p>{h.patronNote}</p>
+        <p class="meta">Historia jest w całości zmyślona na potrzeby projektu portfolio.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

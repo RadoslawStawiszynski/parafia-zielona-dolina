@@ -1,0 +1,210 @@
+# Porządek Mszy świętych, spowiedzi i kancelarii.
+# Godziny zawsze w formacie "GG:MM" w cudzysłowie. Wyjątki (święta, wakacje)
+# są na końcu pliku: nakładają się na plan tygodnia w kolejności zapisu.
+masses:
+  monday: [{ time: "06:30" }, { time: "18:00" }]
+  tuesday: [{ time: "06:30" }, { time: "18:00" }]
+  wednesday:
+    - time: "06:30"
+    - time: "18:00"
+      note: po Mszy nabożeństwo ku czci św. Józefa
+  thursday: [{ time: "06:30" }, { time: "18:00" }]
+  friday:
+    - time: "06:30"
+    - time: "18:00"
+      note: w pierwszy piątek miesiąca po Mszy adoracja Najświętszego Sakramentu
+  saturday:
+    - time: "18:00"
+      vigil: true
+      note: Msza niedzielna (wigilijna)
+  sunday:
+    - time: "07:30"
+    - time: "09:00"
+    - time: "10:30"
+      note: z udziałem dzieci
+    - time: "12:00"
+    - time: "18:00"
+confessions:
+  monday: [{ from: "17:30", to: "18:00" }]
+  tuesday: [{ from: "17:30", to: "18:00" }]
+  wednesday: [{ from: "17:30", to: "18:00" }]
+  thursday: [{ from: "17:30", to: "18:00" }]
+  friday: [{ from: "17:00", to: "18:00" }]
+  saturday: [{ from: "17:00", to: "18:00" }]
+  sunday:
+    - { from: "07:00", to: "07:30" }
+    - { from: "17:30", to: "18:00" }
+office:
+  monday: [{ from: "16:00", to: "17:30" }]
+  tuesday: [{ from: "09:00", to: "11:00" }]
+  thursday: [{ from: "16:00", to: "17:30" }]
+  friday: [{ from: "09:00", to: "11:00" }]
+notes:
+  - Msza święta w sobotę o 18:00 jest Mszą niedzielną i wypełnia obowiązek uczestnictwa w niedzielnej Eucharystii.
+  - Spowiedź jest także możliwa o każdej porze po wcześniejszym umówieniu się z kapłanem.
+  - W razie ciężkiej choroby kapłan przyjdzie o każdej porze dnia i nocy. Telefon alarmowy podany jest w kancelarii i w gablocie przy wejściu.
+exceptions:
+  # --- Adwent 2026 ---
+  - label: Roraty (Msza wotywna o Najświętszej Maryi Pannie)
+    from: "2026-11-30"
+    to: "2026-12-23"
+    weekdays: [monday, tuesday, wednesday, thursday, friday, saturday]
+    mode: add
+    masses:
+      - { time: "06:00", note: Roraty przy świecach }
+  - label: Roraty zastępują poranną Mszę o 6:30
+    from: "2026-11-30"
+    to: "2026-12-23"
+    weekdays: [monday, tuesday, wednesday, thursday, friday]
+    mode: remove
+    remove: ["06:30"]
+  - label: Uroczystość Niepokalanego Poczęcia Najświętszej Maryi Panny
+    date: "2026-12-08"
+    mode: replace
+    masses:
+      - { time: "06:00", note: Roraty }
+      - { time: "09:00" }
+      - { time: "12:00", note: z poświęceniem medalików }
+      - { time: "18:00" }
+  - label: Spowiedź przedświąteczna
+    from: "2026-12-21"
+    to: "2026-12-23"
+    mode: add
+    masses: []
+    confessions:
+      - { from: "09:00", to: "11:00" }
+      - { from: "16:00", to: "20:00", note: dodatkowi spowiednicy z sąsiednich parafii }
+  - label: Wigilia Bożego Narodzenia
+    date: "2026-12-24"
+    mode: replace
+    masses:
+      - { time: "06:00", note: Roraty }
+    confessions:
+      - { from: "08:00", to: "11:00" }
+    officeClosed: true
+    note: Wieczorem nie ma Mszy świętej. Pasterka rozpocznie się o północy (25 grudnia, godz. 0:00).
+  - label: Uroczystość Narodzenia Pańskiego
+    date: "2026-12-25"
+    mode: replace
+    masses:
+      - { time: "00:00", note: Pasterka }
+      - { time: "09:00" }
+      - { time: "10:30", note: z udziałem dzieci }
+      - { time: "12:00" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  - label: Święto św. Szczepana, pierwszego męczennika
+    date: "2026-12-26"
+    mode: replace
+    masses:
+      - { time: "07:30" }
+      - { time: "10:30" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  - label: Ostatni dzień roku (dziękczynienie)
+    date: "2026-12-31"
+    mode: replace
+    masses:
+      - { time: "06:30" }
+      - { time: "18:00", note: Msza dziękczynna na zakończenie roku, po niej Te Deum }
+    officeClosed: true
+  - label: Uroczystość Świętej Bożej Rodzicielki Maryi
+    date: "2027-01-01"
+    mode: replace
+    masses:
+      - { time: "07:30" }
+      - { time: "09:00" }
+      - { time: "10:30" }
+      - { time: "12:00" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  - label: Uroczystość Objawienia Pańskiego (Trzech Króli)
+    date: "2027-01-06"
+    mode: replace
+    masses:
+      - { time: "07:30" }
+      - { time: "09:00", note: z poświęceniem kredy i kadzidła }
+      - { time: "10:30", note: z udziałem dzieci }
+      - { time: "12:00" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  # --- Wielki Post i Triduum 2027 ---
+  - label: Środa Popielcowa
+    date: "2027-02-10"
+    mode: replace
+    masses:
+      - { time: "06:30", note: z obrzędem posypania głów popiołem }
+      - { time: "12:00", note: z obrzędem posypania głów popiołem }
+      - { time: "18:00", note: z obrzędem posypania głów popiołem }
+  - label: Wielki Czwartek
+    date: "2027-03-25"
+    mode: replace
+    masses:
+      - { time: "18:00", note: Msza Wieczerzy Pańskiej, po niej adoracja w Ciemnicy }
+    officeClosed: true
+  - label: Wielki Piątek (dzień postu ścisłego)
+    date: "2027-03-26"
+    mode: replace
+    masses:
+      - { time: "15:00", note: Droga Krzyżowa }
+      - { time: "18:00", note: Liturgia Męki Pańskiej (w tym dniu nie odprawia się Mszy) }
+    noConfessions: true
+    officeClosed: true
+  - label: Wielka Sobota
+    date: "2027-03-27"
+    mode: replace
+    masses:
+      - { time: "19:00", note: Wigilia Paschalna, zbiera się przy ogniu przed kościołem }
+    note: Cały dzień adoracja przy Grobie Pańskim; poświęcenie pokarmów co godzinę od 9:00 do 15:00.
+    noConfessions: true
+    officeClosed: true
+  - label: Niedziela Zmartwychwstania Pańskiego
+    date: "2027-03-28"
+    mode: replace
+    masses:
+      - { time: "06:00", note: Rezurekcja }
+      - { time: "09:00" }
+      - { time: "10:30", note: z udziałem dzieci }
+      - { time: "12:00" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  - label: Poniedziałek Wielkanocny
+    date: "2027-03-29"
+    mode: replace
+    masses:
+      - { time: "07:30" }
+      - { time: "10:30" }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  # --- Boże Ciało i wakacje 2027 ---
+  - label: Uroczystość Najświętszego Ciała i Krwi Chrystusa (Boże Ciało)
+    date: "2027-05-27"
+    mode: replace
+    masses:
+      - { time: "07:30" }
+      - { time: "10:00", note: Msza i procesja eucharystyczna do czterech ołtarzy }
+      - { time: "18:00" }
+    noConfessions: true
+    officeClosed: true
+  - label: Wakacje - jedna Msza poranna
+    from: "2027-07-12"
+    to: "2027-08-23"
+    weekdays: [monday, tuesday, wednesday, thursday, friday]
+    mode: replace
+    masses:
+      - { time: "07:00" }
+      - { time: "18:00" }
+  - label: Wakacje - kancelaria w skróconym wymiarze
+    from: "2027-07-12"
+    to: "2027-08-23"
+    weekdays: [monday, wednesday, thursday]
+    mode: add
+    masses: []
+    officeClosed: true
+    note: W lipcu i sierpniu kancelaria czynna tylko we wtorki i piątki, 9:00-11:00.

@@ -1,0 +1,15 @@
+name: Parafia św. Józefa Robotnika
+shortName: Parafia w Zielonej Dolinie
+patron: św. Józef Robotnik
+town: Zielona Dolina
+street: ul. Kościelna 12
+postalCode: 99-999 Zielona Dolina
+phone: "+48 555 010 200"
+email: kancelaria@parafia-zielona-dolina.example.org
+web: parafia-zielona-dolina.example.org
+tagline: Wspólnota ludzi pracy, modlitwy i dobrego sąsiedztwa
+bank:
+  holder: Parafia św. Józefa Robotnika (PRZYKŁAD)
+  bankName: Bank Przykładowy S.A. (fikcyjny)
+  account: PL 00 0000 0000 0000 0000 0000 0000
+  title: Ofiara na potrzeby parafii

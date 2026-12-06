@@ -1,0 +1,14 @@
+intro: >-
+  Ilustracje w tej galerii nie są zdjęciami. To abstrakcyjne obrazy
+  wygenerowane kodem i inspirowane tym, co widzimy w naszym kościele i wokół
+  niego: rozetą nad chórem, doliną o poranku, arkadami kruchty i światłem
+  padającym przez okna.
+items:
+  - { title: Rozeta nad chórem, description: Okno z kolorowych szkiełek, które parafianie przynosili w latach sześćdziesiątych., kind: rozeta, palette: zloto, seed: 11 }
+  - { title: Dolina o poranku, description: Warstwy wzgórz widziane z drogi na wczesną Mszę roratnią., kind: dolina, palette: zielen, seed: 4 }
+  - { title: Arkady kruchty, description: Rytm łuków, pod którymi czeka się na początek Mszy., kind: arkady, palette: burgund, seed: 21 }
+  - { title: Światło w prezbiterium, description: Promienie wokół krzyża w godzinie adoracji., kind: promienie, palette: zloto, seed: 8 }
+  - { title: Rozeta adwentowa, description: Fiolety i błękity okresu oczekiwania., kind: rozeta, palette: blekit, seed: 33 }
+  - { title: Wieczorna dolina, description: Ostatnie światło nad osiedlem po Mszy o 18:00., kind: dolina, palette: burgund, seed: 15 }
+  - { title: Arkady procesji, description: Droga Bożego Ciała, od ołtarza do ołtarza., kind: arkady, palette: zielen, seed: 6 }
+  - { title: Światło Wielkanocy, description: Blask Wigilii Paschalnej, gdy zapala się paschał., kind: promienie, palette: blekit, seed: 27 }

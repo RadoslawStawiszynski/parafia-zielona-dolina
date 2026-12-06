@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { render } from 'astro:content';
+
+const all = (await getCollection('wspolnoty')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { id: 'liturgiczne', title: 'Przy ołtarzu i w śpiewie' },
+  { id: 'formacja', title: 'Modlitwa i formacja' },
+  { id: 'dzieci-mlodziez', title: 'Dzieci i młodzież' },
+  { id: 'dzialanie', title: 'Pomoc i spotkania' },
+] as const;
+const rendered = await Promise.all(all.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+
+<BaseLayout title="Wspólnoty parafialne" description="Grupy i wspólnoty działające w parafii: ministranci, chór, różaniec, Caritas, młodzież i seniorzy." path="/wspolnoty/">
+  <PageHead title="Wspólnoty parafialne" lead="Każdy może znaleźć tu miejsce dla siebie. Na spotkania możesz po prostu przyjść, nikt nie będzie pytał o wcześniejszy zapis." />
+  <section class="section">
+    <div class="wrap">
+      {
+        groups.map((g) => (
+          <section aria-labelledby={`g-${g.id}`}>
+            <h2 id={`g-${g.id}`} style="margin-top:1.5rem">{g.title}</h2>
+            <div class="grid grid--2">
+              {rendered
+                .filter((r) => r.e.data.group === g.id)
+                .map(({ e, Content }) => (
+                  <article class="card">
+                    <h3>{e.data.title}</h3>
+                    <p><strong>{e.data.summary}</strong></p>
+                    <Content />
+                    <dl class="facts">
+                      <dt>Spotkania</dt>
+                      <dd>{e.data.meetings}</dd>
+                      {e.data.leader && (
+                        <>
+                          <dt>Opiekun</dt>
+                          <dd>{e.data.leader}</dd>
+                        </>
+                      )}
+                    </dl>
+                  </article>
+                ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

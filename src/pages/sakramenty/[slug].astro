@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Checklist from '../../components/Checklist.astro';
+import { href, getParish } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('sakramenty')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const parish = await getParish();
+const d = entry.data;
+---
+
+<BaseLayout title={d.title} description={d.summary} path={`/sakramenty/${entry.id}/`}>
+  <PageHead title={d.title} lead={d.summary} crumbs={[{ label: 'Sakramenty', href: '/sakramenty/' }]}>
+    <div class="btn-row no-print"><button type="button" class="btn btn--ghost" data-print>Drukuj listę</button></div>
+  </PageHead>
+  <section class="section">
+    <div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start">
+      <div>
+        <p class="notice"><strong>Kiedy:</strong> {d.when}</p>
+        <h2>Lista rzeczy do przygotowania</h2>
+        <Checklist groups={d.checklist} idPrefix={entry.id} />
+      </div>
+      <div>
+        <div class="prose"><Content /></div>
+        <div class="card" style="margin-top:1.5rem">
+          <h2>Masz pytanie?</h2>
+          <p>Kancelaria: <a href={`tel:${parish.phone.replace(/\s/g, '')}`}>{parish.phone}</a>, <a href={`mailto:${parish.email}`}>{parish.email}</a>. Godziny na stronie <a href={href('/msze/')}>Msze i kancelaria</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

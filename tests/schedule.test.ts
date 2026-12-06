@@ -98,3 +98,24 @@ describe('localNow', () => {
     expect(localNow(new Date('2026-07-01T10:00:00Z'))).toEqual({ date: '2026-07-01', minutes: 12 * 60 });
   });
 });
+
+import { todaySummary } from '../src/lib/today';
+
+describe('todaySummary', () => {
+  it('opisuje dzień ze spowiedzią i kancelarią', () => {
+    const s = todaySummary(schedule, { date: '2027-02-01', minutes: 5 * 60 }, 2);
+    expect(s.masses.map((m) => `${m.when} ${m.time}`)).toEqual(['Dziś 6:30', 'Dziś 18:00']);
+    expect(s.confession).toBe('17:30–18:00');
+    expect(s.office).toBe('16:00–17:30');
+  });
+  it('w święto kancelaria jest nieczynna i jest informacja o wyjątku', () => {
+    const s = todaySummary(schedule, { date: '2026-12-25', minutes: 0 }, 2);
+    expect(s.office).toContain('nieczynna');
+    expect(s.notes).toEqual(['Boże Narodzenie']);
+    expect(s.confession).toContain('bez stałych');
+  });
+  it('po ostatniej Mszy pokazuje jutro', () => {
+    const s = todaySummary(schedule, { date: '2027-02-01', minutes: 20 * 60 }, 1);
+    expect(s.masses[0]?.when).toBe('Jutro');
+  });
+});

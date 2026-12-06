@@ -1,0 +1,92 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { formatDatePL } from '../../lib/date';
+import { dateRange } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const all = await getCollection('pielgrzymki');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+// Opcjonalny backend: ustaw PUBLIC_FORM_ENDPOINT (np. Formspree, Netlify, własne API). Bez niego formularz działa w trybie demo.
+const endpoint: string = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+
+<BaseLayout title={d.title} description={d.summary} path={`/pielgrzymki/${entry.id}/`}>
+  <PageHead title={d.title} lead={d.summary} crumbs={[{ label: 'Pielgrzymki', href: '/pielgrzymki/' }]} />
+  <section class="section">
+    <div class="wrap grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start">
+      <div>
+        <div class="card" style="margin-bottom:1.5rem">
+          <h2>Najważniejsze informacje</h2>
+          <dl class="facts">
+            <dt>Termin</dt><dd>{dateRange(d.date, d.endDate)}</dd>
+            <dt>Cel</dt><dd>{d.destination}</dd>
+            <dt>Cena</dt><dd>{d.price}</dd>
+            <dt>Zaliczka</dt><dd>{d.deposit}</dd>
+            <dt>Wyjazd</dt><dd>{d.departure}</dd>
+            <dt>Opiekun</dt><dd>{d.leader}</dd>
+            <dt>Miejsca</dt><dd>{d.seats}</dd>
+            <dt>Zapisy do</dt><dd>{formatDatePL(d.deadline, 'medium')}</dd>
+          </dl>
+        </div>
+        <h2>W cenie</h2>
+        <ul>{d.includes.map((i) => <li>{i}</li>)}</ul>
+        <div class="prose"><Content /></div>
+      </div>
+
+      <div class="card" id="zapisy">
+        <h2>Zapisy</h2>
+        <p class="notice notice--demo"><strong>Wersja demonstracyjna.</strong> Ten formularz niczego nigdzie nie wysyła. Po zatwierdzeniu zobaczysz tylko potwierdzenie na ekranie.</p>
+        <noscript><p class="notice">Formularz wymaga włączonego JavaScriptu. Zapisz się telefonicznie w kancelarii.</p></noscript>
+        <form class="form" id="signup" data-endpoint={endpoint} data-pilgrimage={d.title} novalidate hidden>
+          <div class="field">
+            <label for="name">Imię i nazwisko</label>
+            <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="err-name" />
+            <p class="error" id="err-name" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Telefon <span class="hint">Zadzwonimy w razie pytań</span></label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" required aria-describedby="err-phone" />
+            <p class="error" id="err-phone" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="email">E-mail <span class="hint">Opcjonalnie. Prześlemy tu program</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" aria-describedby="err-email" />
+            <p class="error" id="err-email" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="people">Liczba osób</label>
+            <input type="number" id="people" name="people" min="1" max="6" value="1" required aria-describedby="err-people" />
+            <p class="error" id="err-people" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="notes">Uwagi <span class="hint">Np. dieta, trudności w poruszaniu się, współlokator</span></label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="field field--check">
+            <label for="consent">
+              <input type="checkbox" id="consent" name="consent" required aria-describedby="err-consent" />
+              <span>Zgadzam się na przetwarzanie moich danych w celu organizacji pielgrzymki. (Treść zgody w wersji produkcyjnej uzupełnia parafia.)</span>
+            </label>
+            <p class="error" id="err-consent" role="alert"></p>
+          </div>
+          <button class="btn" type="submit">Zapisz mnie na pielgrzymkę</button>
+        </form>
+        <div id="signup-done" tabindex="-1" hidden role="status">
+          <h3>Dziękujemy, to demonstracja</h3>
+          <p>W prawdziwej parafii zgłoszenie trafiłoby teraz do kancelarii, a Ty dostałbyś potwierdzenie. Tutaj <strong>nic nie zostało zapisane ani wysłane</strong>. Oto podsumowanie wpisanych danych:</p>
+          <dl class="facts" id="signup-summary"></dl>
+          <button class="btn btn--ghost" type="button" id="signup-reset">Wypełnij ponownie</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    import '../../scripts/signup';
+  </script>
+</BaseLayout>

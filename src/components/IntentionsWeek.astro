@@ -1,0 +1,31 @@
+---
+import { prettyTime, formatDatePL, addDays } from '../lib/date';
+
+interface Props {
+  weekOf: string;
+  note?: string | undefined;
+  days: { date: string; label?: string | undefined; masses: { time: string; intention: string | string[] }[] }[];
+}
+const { weekOf, note, days } = Astro.props;
+---
+
+<p class="meta">Tydzień od {formatDatePL(weekOf, 'dayMonth')} do {formatDatePL(addDays(weekOf, 6), 'medium')}</p>
+{note && <p class="notice">{note}</p>}
+{
+  days.map((d) => (
+    <section class="week-day card" style="margin-bottom:1rem">
+      <h3>
+        {formatDatePL(d.date, 'weekdayDayMonth')}
+        {d.label && <span class="tag" style="margin-left:0.6rem">{d.label}</span>}
+      </h3>
+      <ul class="intentions">
+        {d.masses.map((m) => (
+          <li>
+            <span class="t">{prettyTime(m.time)}</span>
+            <span>{Array.isArray(m.intention) ? m.intention.join('; ') : m.intention}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}

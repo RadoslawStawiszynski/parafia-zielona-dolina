@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { href } from '../../lib/site';
+
+const items = (await getCollection('sakramenty')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Sakramenty" description="Praktyczne listy: co przygotować do chrztu, Pierwszej Komunii, bierzmowania, ślubu, pogrzebu i namaszczenia chorych." path="/sakramenty/">
+  <PageHead title="Sakramenty" lead="Zamiast długich tekstów: krótkie listy rzeczy do przygotowania. Zaznaczaj kolejne punkty, a w razie wątpliwości po prostu zadzwoń lub przyjdź do kancelarii." />
+  <section class="section">
+    <div class="wrap grid grid--2">
+      {
+        items.map((s) => (
+          <a class="card archive-item" href={href(`/sakramenty/${s.id}/`)}>
+            <strong>{s.data.title}</strong>
+            <span>{s.data.summary}</span>
+            <span class="meta" style="margin-top:0.5rem;display:block">{s.data.when}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

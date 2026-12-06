@@ -1,0 +1,79 @@
+---
+import Logo from './Logo.astro';
+import { href } from '../lib/site';
+
+interface Props {
+  parishName: string;
+  town: string;
+  phone: string;
+}
+const { parishName, town, phone } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.startsWith(base) ? Astro.url.pathname.slice(base.length) || '/' : Astro.url.pathname;
+
+const items = [
+  { label: 'Msze i kancelaria', path: '/msze/' },
+  { label: 'Ogłoszenia', path: '/ogloszenia/' },
+  { label: 'Intencje', path: '/intencje/' },
+  { label: 'Kalendarz', path: '/kalendarz/' },
+  { label: 'Sakramenty', path: '/sakramenty/' },
+  { label: 'Wspólnoty', path: '/wspolnoty/' },
+  { label: 'Parafia', path: '/parafia/', also: ['/historia/', '/duszpasterze/', '/galeria/', '/dostepnosc/'] },
+  { label: 'Pielgrzymki', path: '/pielgrzymki/' },
+  { label: 'Kontakt', path: '/kontakt/' },
+];
+const current = (i: (typeof items)[number]) =>
+  [i.path, ...(i.also ?? [])].some((p) => path.startsWith(p));
+const tel = phone.replace(/\s/g, '');
+---
+
+<div class="a11y-bar no-print">
+  <div class="wrap a11y-bar__inner">
+    <div class="a11y-tools" role="group" aria-label="Ustawienia czytelności">
+      <span class="a11y-tools__label" id="a11y-label">Czytelność:</span>
+      <span role="group" aria-labelledby="a11y-label" class="a11y-tools" id="text-size-group">
+        <button type="button" class="a11y-btn" data-text-size="normal" aria-pressed="true" aria-label="Zwykły rozmiar tekstu">A</button>
+        <button type="button" class="a11y-btn" data-size="large" data-text-size="large" aria-pressed="false" aria-label="Duży tekst">A+</button>
+        <button type="button" class="a11y-btn" data-size="xlarge" data-text-size="xlarge" aria-pressed="false" aria-label="Bardzo duży tekst">A++</button>
+      </span>
+      <button type="button" class="a11y-btn" id="contrast-toggle" aria-pressed="false">Wysoki kontrast</button>
+    </div>
+    <div>
+      Zadzwoń do kancelarii: <a class="tel" href={`tel:${tel}`}>{phone}</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header no-print">
+  <div class="wrap site-header__top">
+    <a class="brand" href={href('/')}>
+      <Logo class="brand__logo" />
+      <span class="brand__text">
+        <span class="brand__name">{parishName}</span>
+        <span class="brand__place">{town}</span>
+      </span>
+    </a>
+    <a class="btn btn--gold" href={href('/ofiara/')}>Wesprzyj parafię</a>
+  </div>
+  <div class="nav-bar">
+    <div class="wrap nav-bar__inner">
+      <button type="button" class="btn btn--ghost menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">
+        Menu
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="Główna nawigacja" data-collapsed="false">
+        <ul>
+          {
+            items.map((i) => (
+              <li>
+                <a href={href(i.path)} aria-current={current(i) ? 'page' : undefined}>
+                  {i.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

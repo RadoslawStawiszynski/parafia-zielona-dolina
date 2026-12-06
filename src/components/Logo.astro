@@ -1,0 +1,15 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 64 64" role="img" aria-label="Znak parafii: krzyż nad doliną" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="32" r="31" fill="#1d5640"></circle>
+  <circle cx="32" cy="32" r="28.5" fill="none" stroke="#d9a93a" stroke-width="1.6"></circle>
+  <circle cx="44" cy="19" r="5.5" fill="#d9a93a"></circle>
+  <path d="M4 46c10-9 17-9 28-2s20 5 28-4v14a31 31 0 0 1-56 0z" fill="#5c9b6f"></path>
+  <path d="M6 52c9-5 17-5 26 0s19 3 26-2a31 31 0 0 1-52 8z" fill="#f4e8c4"></path>
+  <path d="M26 14h6v6h6v6h-6v16h-6V26h-6v-6h6z" fill="#fbf8f1"></path>
+</svg>
